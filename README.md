@@ -47,7 +47,7 @@ One tool, `memory`, routed by `command`:
 | command | purpose |
 | --- | --- |
 | `recall` | search; `query` required, plus `k`, `topic`, `tags`, `since`, `filter`, `hybrid` |
-| `store` | write one self-contained fact/decision; reusing an id is an upsert |
+| `store` | write one self-contained fact/decision; reusing an id is an upsert; accepts `tags` and `triggers` |
 | `list` | browse newest first, paged |
 | `recent` | the newest N entries |
 | `forget` | delete one entry by id (`hard:true` for a physical delete) |
@@ -72,6 +72,13 @@ Two stages, and the split is deliberate: **candidates** come from whatever is av
 - **Candidates.** With `embeddingUrl` set, the vector leg supplies them (widest semantic
   reach). Without it, or if the endpoint fails, candidates come from the local lexical
   leg. Raw scores are used only to fetch candidates — never to decide.
+- **Triggers beat gram matching.** An entry can carry its own trigger phrases — the words
+  you would actually use to ask about it ("last time", "again", "which port"). A trigger
+  appearing verbatim in the query counts as strong evidence (+3, at most two), which is
+  what makes a hand-written trigger far more reliable than statistical overlap. Triggers
+  shorter than two characters are ignored: a single character matches everything.
+  `tags` classify (used for filtering); `triggers` recall (used for scoring) — keep them
+  separate.
 - **Gate: a local lexical score.** Measured across a dozen real queries, unrelated
   matches land at 0.00–0.64 while related ones land at 1.5–6.4, so the floor sits at
   `1.4`, in the gap. The score weighs title, tags and the opening of the body, plus a
