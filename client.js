@@ -21,12 +21,21 @@ window.__ModuleLoader__.load({
     const FIELDS = [
       { key: 'dbPath', label: 'SQLite 库路径', hint: '留空 = ~/.dsh/fact-memory/facts.db' },
       { key: 'namespace', label: '记忆库标识', hint: '参与内容 hash id 计算，一般不用改' },
-      { key: 'timeoutMs', label: 'Embedding 超时（毫秒）', hint: '只影响可选向量调用' },
+      { key: 'timeoutMs', label: '请求超时（毫秒）', hint: '通用 HTTP 超时（非 embedding），默认 5000' },
       { key: 'maxOutputChars', label: '返回字符上限', hint: '工具输出的截断长度' },
+      { key: 'maxEntryChars', label: '单条记忆长度上限', hint: '超限要拆条；默认 8000' },
+      { key: 'dedupeThreshold', label: '写查重阈值', hint: '0-1 的 Dice 相似度，超过就拒绝写入；默认 0.9' },
+      { key: 'memoryRoot', label: 'Markdown 快照目录', hint: '留空 = 不写快照；填了才 export/import 可用' },
+      { key: 'projectRoot', label: '项目根路径', hint: 'scope=project 的记忆只在该根下可见；留空用宿主 cwd（换目录会漂移）' },
       { key: 'embeddingUrl', label: 'Embedding 地址', hint: '留空 = 纯词法；填 /v1/embeddings 地址 = 双路 RRF（真语义）' },
       { key: 'embeddingModel', label: 'Embedding 模型', hint: '如 qwen3-emb-4b' },
       { key: 'embeddingApiKeyRef', label: 'Embedding 凭据引用名', hint: 'DSH 统一凭据引用（凭据库优先，其次启动环境变量），如 MEM_API_KEY；这里只写名字，值不写进配置' },
-      { key: 'embeddingTimeoutMs', label: 'Embedding 超时（毫秒）', hint: 'CPU 推理较慢，默认 60000' },
+      { key: 'embeddingTimeoutMs', label: 'Embedding 超时（毫秒）', hint: 'CPU 推理较慢，默认 10000' },
+      { key: 'autoRecall', label: '自动召回', hint: 'true/false：每轮开始前注入相关记忆标题+摘要' },
+      { key: 'autoRecallK', label: '自动召回条数', hint: '1-10，默认 3' },
+      { key: 'autoRecallMinLiteral', label: '字面相关分阈值', hint: '默认 1.4；低于它不注入（与余弦门槛 OR 关系）' },
+      { key: 'autoRecallTimeoutMs', label: '自动召回预算（毫秒）', hint: '默认 1500；超时静默放弃，不拖慢回复' },
+      { key: 'autoRecallMaxBytes', label: '注入字节上限', hint: '默认 1600（UTF-8）' },
     ];
 
     const box = { display: 'grid', gap: '14px', maxWidth: '720px', padding: '4px 0 12px' };
