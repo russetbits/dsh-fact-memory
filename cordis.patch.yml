@@ -1,0 +1,51 @@
+# dsh-fact-memory — long-term fact memory for DSH agents, backed by a built-in SQLite store.
+#
+# One `memory` tool with a command router (recall / store / list / forget / export /
+# import / recover / duplicates / health / recent) plus a configuration page and an
+# entry browser.
+#
+# Every field is volatile: editing it on the plugin page takes effect on the next
+# tool call, without restarting the plugin.
+#
+# Leaving `embeddingUrl` empty gives pure lexical search. Pointing it at an
+# OpenAI-compatible /v1/embeddings endpoint enables hybrid lexical + vector retrieval.
+#
+# Notes (read lib/core.mjs before changing behaviour):
+#  - Storage is one SQLite file (node:sqlite, WAL). There is no external service to
+#    start, and a lost or corrupted file is recoverable from the markdown snapshot.
+#  - Storing again with the same id is an upsert, so "update" means rewriting the id.
+#  - Filtering is a plain object (topic / tags / since / any metadata field), not a
+#    query DSL.
+- insert:
+    - id: dsh-fact-memory-tools
+      name: dsh-fact-memory
+      config:
+        dbPath: ""
+        namespace: dsh-memory
+        timeoutMs: 5000
+        maxOutputChars: 8000
+        # Optional embedding endpoint. Example (any OpenAI-compatible server works):
+        #   embeddingUrl: http://127.0.0.1:11434/v1/embeddings
+        #   embeddingModel: qwen3-emb-4b
+        # Empty = lexical only; recall, auto-recall and dedupe all keep working.
+        # Put the credential reference NAME here (e.g. MEM_API_KEY); the value is
+        # read through @deepseek-ai/dsh-credentials. Never put a plaintext key here.
+        # Without a usable key the vector leg degrades to lexical and says so.
+        embeddingUrl: ""
+        embeddingModel: qwen3-emb-4b
+        embeddingApiKeyRef: ""
+        embeddingTimeoutMs: 60000
+        # Auto-recall: once per turn, search memory with the incoming user message and
+        # append one user message listing the matched TITLES (id, topic, score). Bodies
+        # stay out of the prompt; the agent calls `recall` when a title looks useful.
+        #
+        # Candidates come from the vector leg when an endpoint is configured, and from
+        # the local lexical leg otherwise. The relevance gate is always the local
+        # lexical score, so auto-recall works with or without an endpoint.
+        # Measured: unrelated matches land at 0.00-0.64, related ones at 1.5-6.4;
+        # 1.4 sits in the gap.
+        autoRecall: true
+        autoRecallK: 3
+        autoRecallMinLiteral: 1.4
+        autoRecallTimeoutMs: 800
+        autoRecallMaxBytes: 1200

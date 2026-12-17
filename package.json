@@ -1,0 +1,60 @@
+{
+  "name": "dsh-fact-memory",
+  "version": "0.1.0",
+  "description": "Long-term fact memory for DSH agents on a built-in SQLite store: lexical + optional vector recall, one `memory` tool with a command router, a configuration page and an entry browser",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/core.mjs",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "memory",
+    "agent-memory",
+    "rag",
+    "hybrid-search",
+    "deepseek-harness"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/russetbits/dsh-fact-memory.git"
+  },
+  "bugs": {
+    "url": "https://github.com/russetbits/dsh-fact-memory/issues"
+  },
+  "homepage": "https://github.com/russetbits/dsh-fact-memory#readme",
+  "engines": {
+    "dsh": ">=0.3.0-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.1.7-rc.1",
+    "@deepseek-ai/schemastery": "^3.18.4",
+    "@deepseek-ai/dsh-credentials": ">=0.1.0-rc.1",
+    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  }
+}
