@@ -40,8 +40,7 @@
   "peerDependencies": {
     "@deepseek-ai/dsh-tools": ">=0.1.7-rc.1",
     "@deepseek-ai/schemastery": "^3.18.4",
-    "@deepseek-ai/dsh-credentials": ">=0.1.0-rc.1",
-    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.1"
+    "@deepseek-ai/dsh-credentials": ">=0.1.0-rc.1"
   },
   "dsh": {
     "bundle": {

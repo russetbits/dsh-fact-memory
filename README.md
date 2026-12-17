@@ -96,9 +96,12 @@ Two stages, and the split is deliberate: **candidates** come from whatever is av
   retrieval value and match noise reliably.
 - **1200-byte injection cap**, dropped whole line by line.
 
-Injection goes through `agent/pre-step` rather than `systemPrompt.context`, because
-`assemble()` runs **before** `pre-step`: a context provider there would read the previous
-turn's messages and lag one turn behind.
+The recall itself runs in `agent/pre-step`, and the result is rendered by a
+`systemPrompt.context` provider registered once at load time. The split is forced by
+ordering: `assemble()` runs **before** `pre-step`, so a provider that searched on its own
+would see the previous turn's messages. Instead the provider only reads the snapshot that
+`pre-step` just filled. The payoff is placement: the titles land inside the runtime-context
+section (order 60) instead of appending an extra user message to the conversation.
 
 Because every skip is silent by design, `command=health` returns an `autoRecall` block
 with counters (`calls`, `injected`, and one counter per skip reason) plus `lastError` and
